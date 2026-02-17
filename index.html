@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Learning Lab — 6 Workflows | Sathyaanand</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red:    #E50914;
+      --red2:   #b20710;
+      --black:  #000000;
+      --dark:   #0d0d0d;
+      --dark2:  #141414;
+      --dark3:  #1a1a1a;
+      --card:   #181818;
+      --border: #2a2a2a;
+      --white:  #ffffff;
+      --grey:   #a3a3a3;
+      --light:  #e5e5e5;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* SCROLL PROGRESS */
+    #spb {
+      position: fixed; top: 0; left: 0;
+      height: 3px; width: 0%;
+      background: var(--red);
+      z-index: 999;
+      transition: width 0.08s linear;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 68px;
+      display: flex; align-items: center;
+      padding: 0 5vw;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0) 100%);
+      transition: background 0.3s;
+    }
+    nav.scrolled {
+      background: rgba(0,0,0,0.97);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      width: 100%; max-width: 1300px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.9rem;
+      letter-spacing: 0.05em;
+      color: var(--red);
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a {
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--grey); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-sub-btn {
+      background: var(--red) !important;
+      color: var(--white) !important;
+      padding: 0.45rem 1.2rem;
+      border-radius: 3px;
+      font-size: 0.78rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.08em;
+    }
+    .nav-sub-btn:hover { background: var(--red2) !important; }
+
+    @media(max-width:700px){ .nav-links { display: none; } }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: flex-end;
+      padding: 0 5vw 8vh;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(229,9,20,0.12) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.6) 60%, rgba(0,0,0,1) 100%),
+        var(--black);
+    }
+
+    .hero-orb {
+      position: absolute;
+      top: 12%; right: 8%;
+      width: 520px; height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(229,9,20,0.18) 0%, transparent 70%);
+      animation: orbPulse 6s ease-in-out infinite;
+    }
+    @keyframes orbPulse {
+      0%,100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    .hero-scan {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--red);
+      color: var(--white);
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge .dot { width:6px; height:6px; border-radius:50%; background:white; animation: blink 1.8s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+      text-shadow: 0 4px 40px rgba(0,0,0,0.8);
+    }
+    h1 .red { color: var(--red); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      font-weight: 300; color: var(--light);
+      max-width: 600px; line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+
+    .btn-red {
+      background: var(--red); color: var(--white);
+      padding: 0.9rem 2.2rem; border-radius: 3px;
+      font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-red:hover { background: var(--red2); transform: scale(1.02); }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.12); color: var(--white);
+      padding: 0.9rem 2.2rem; border-radius: 3px;
+      font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1.5px solid rgba(255,255,255,0.3); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      backdrop-filter: blur(4px);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.2); border-color: white; transform: scale(1.02); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: var(--grey);
+      font-size: 0.68rem; font-weight: 600;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      animation: fadeUD 2s ease-in-out infinite;
+    }
+    .scroll-hint .line { width:1px; height:40px; background: linear-gradient(to bottom, var(--red), transparent); }
+    @keyframes fadeUD {
+      0%,100%{opacity:0.4;transform:translateX(-50%) translateY(0)}
+      50%{opacity:1;transform:translateX(-50%) translateY(6px)}
+    }
+
+    /* SECTION COMMONS */
+    .sw { max-width: 1300px; margin: 0 auto; padding: 5rem 5vw; }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      letter-spacing: 0.03em; color: var(--white);
+      line-height: 0.95; margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      font-size: 1rem; font-weight: 300; color: var(--grey);
+      max-width: 560px; line-height: 1.7; margin-bottom: 3rem;
+    }
+
+    /* PULL QUOTE */
+    .pull {
+      background: var(--dark2);
+      border-top: 3px solid var(--red);
+      border-bottom: 3px solid var(--red);
+      padding: 4rem 5vw; text-align: center;
+    }
+    .pull-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+      letter-spacing: 0.04em; color: var(--white);
+      max-width: 900px; margin: 0 auto 0.8rem; line-height: 1.1;
+    }
+    .pull-text .red { color: var(--red); }
+    .pull-sub { font-size: 0.9rem; font-weight: 300; letter-spacing: 0.08em; color: var(--grey); text-transform: uppercase; }
+
+    /* CONNECT STRIP */
+    .connect-strip { background: var(--dark2); padding: 3rem 5vw; border-bottom: 1px solid var(--border); }
+    .connect-inner {
+      max-width: 1300px; margin: 0 auto;
+      display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center;
+    }
+    @media(max-width:700px){ .connect-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+    .connect-author { display: flex; align-items: center; gap: 1rem; }
+    .author-av {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--white);
+      border: 2px solid var(--red2); flex-shrink: 0;
+    }
+    .author-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.08em; color: var(--white); }
+    .author-role { font-size: 0.78rem; color: var(--grey); font-weight: 300; letter-spacing: 0.05em; }
+
+    .social-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .s-btn {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.6rem 1.1rem; border-radius: 3px;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
+      text-decoration: none; border: 1px solid var(--border);
+      color: var(--light); background: var(--dark3);
+      transition: all 0.2s;
+    }
+    .s-btn:hover { background: var(--red); border-color: var(--red); color: white; transform: translateY(-2px); }
+
+    /* INTRO GRID */
+    .intro-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1.5px; background: var(--border);
+      border: 1px solid var(--border);
+      max-width: 1300px; margin: 0 auto;
+    }
+    @media(max-width:760px){ .intro-grid { grid-template-columns: 1fr; } }
+
+    .intro-item { background: var(--dark2); padding: 2.5rem 2rem; transition: background 0.25s; }
+    .intro-item:hover { background: var(--dark3); }
+    .intro-num { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--red); line-height: 1; margin-bottom: 0.5rem; opacity: 0.6; }
+    .intro-title { font-weight: 700; font-size: 1rem; letter-spacing: 0.04em; color: var(--white); margin-bottom: 0.5rem; text-transform: uppercase; }
+    .intro-desc { font-size: 0.88rem; color: var(--grey); line-height: 1.65; font-weight: 300; }
+
+    /* WORKFLOW CARDS */
+    .wf-bg { background: var(--dark); padding: 5rem 5vw; }
+    .wf-inner { max-width: 1300px; margin: 0 auto; }
+
+    .wf-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      padding: 2.5rem;
+      margin-bottom: 1.5px;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.5s ease, transform 0.5s ease, background 0.25s;
+    }
+    .wf-card.vis { opacity: 1; transform: translateY(0); }
+    .wf-card:hover { background: #1e1e1e; }
+
+    .wf-row { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.2rem; }
+    .wf-num { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--red); line-height: 1; opacity: 0.4; flex-shrink: 0; min-width: 3rem; }
+    .wf-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.04em; color: var(--white); line-height: 1; margin-bottom: 0.5rem; }
+    .wf-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .tag { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25rem 0.7rem; border-radius: 2px; border: 1px solid; }
+    .t-red { color: var(--red); border-color: rgba(229,9,20,0.4); background: rgba(229,9,20,0.08); }
+    .t-grey { color: var(--grey); border-color: var(--border); background: rgba(255,255,255,0.04); }
+    .t-white { color: var(--light); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+
+    .wf-desc { font-size: 0.92rem; color: var(--grey); line-height: 1.7; margin-bottom: 1.5rem; font-weight: 300; }
+
+    .step-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media(max-width:640px){ .step-2col { grid-template-columns: 1fr; } }
+
+    .step-box { background: var(--dark3); border: 1px solid var(--border); padding: 1.2rem 1.3rem; }
+    .step-box-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); margin-bottom: 0.75rem; }
+    .step-box ul { list-style: none; }
+    .step-box li { font-size: 0.85rem; color: var(--grey); padding: 0.4rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 0.5rem; }
+    .step-box li:last-child { border-bottom: none; }
+    .step-box li::before { content: '▸'; color: var(--red); font-size: 0.7rem; margin-top: 0.1rem; flex-shrink: 0; }
+
+    .wf-table { width: 100%; border-collapse: collapse; }
+    .wf-table thead th { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--grey); padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .wf-table tbody td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; color: var(--light); }
+    .wf-table tbody tr:last-child td { border-bottom: none; }
+    .wf-table tbody tr:hover td { background: rgba(255,255,255,0.03); }
+    .td-n { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--red); width: 50px; }
+
+    .steps-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .s-item { display: flex; gap: 1rem; align-items: flex-start; background: var(--dark3); border: 1px solid var(--border); border-left: 3px solid var(--red); padding: 1rem 1.2rem; }
+    .s-bubble { width: 26px; height: 26px; background: var(--red); color: white; font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 1px; }
+    .s-title { font-size: 0.9rem; font-weight: 700; color: var(--white); margin-bottom: 0.25rem; }
+    .s-desc { font-size: 0.83rem; color: var(--grey); line-height: 1.6; font-weight: 300; }
+
+    .prompt-blk { background: #0a0a0a; border: 1px solid var(--border); border-left: 3px solid var(--red); padding: 1.1rem 1.4rem; font-size: 0.88rem; color: var(--light); line-height: 1.7; font-style: italic; margin-bottom: 1rem; font-weight: 300; }
+    .prompt-blk .lbl { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); margin-bottom: 0.5rem; font-style: normal; }
+
+    .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    @media(max-width:540px){ .feat-grid { grid-template-columns: 1fr; } }
+    .feat-item { display: flex; align-items: center; gap: 0.6rem; background: var(--dark3); border: 1px solid var(--border); padding: 0.75rem 1rem; font-size: 0.84rem; color: var(--light); }
+    .feat-dot { width: 6px; height: 6px; background: var(--red); flex-shrink: 0; }
+
+    .vis-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+    @media(max-width:640px){ .vis-grid { grid-template-columns: 1fr 1fr; } }
+    .vis-card { background: var(--dark3); border: 1px solid var(--border); padding: 1.5rem 1rem; text-align: center; transition: all 0.2s; }
+    .vis-card:hover { border-color: var(--red); background: rgba(229,9,20,0.07); }
+    .vis-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .vis-label { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--light); }
+
+    .recall-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.8rem; }
+    @media(max-width:640px){ .recall-grid { grid-template-columns: 1fr 1fr; } }
+    .rc-item { display: flex; align-items: center; gap: 0.7rem; background: var(--dark3); border: 1px solid rgba(229,9,20,0.2); padding: 0.85rem 1rem; font-size: 0.84rem; font-weight: 500; color: var(--light); transition: all 0.2s; }
+    .rc-item:hover { border-color: var(--red); background: rgba(229,9,20,0.06); }
+    .rc-icon { font-size: 1rem; flex-shrink: 0; }
+
+    .insight { margin-top: 1.2rem; border-left: 3px solid var(--red); padding: 0.9rem 1.2rem; background: rgba(229,9,20,0.06); font-size: 0.86rem; color: var(--grey); line-height: 1.6; }
+    .insight strong { color: var(--red); }
+
+    /* CORE PATTERN */
+    .pattern-bg { background: var(--dark2); padding: 5rem 5vw; }
+    .pattern-inner { max-width: 900px; margin: 0 auto; }
+
+    .pat-steps { display: flex; flex-direction: column; gap: 0; margin-bottom: 3rem; }
+    .pat-row { display: flex; align-items: center; gap: 1.5rem; background: var(--card); border: 1px solid var(--border); border-bottom: none; padding: 1.2rem 1.8rem; transition: background 0.2s; }
+    .pat-row:last-child { border-bottom: 1px solid var(--red); background: rgba(229,9,20,0.06); }
+    .pat-row:hover { background: #1f1f1f; }
+    .pat-row:last-child:hover { background: rgba(229,9,20,0.1); }
+    .pat-n { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--red); opacity: 0.5; min-width: 2rem; }
+    .pat-title { font-weight: 700; font-size: 0.95rem; color: var(--white); letter-spacing: 0.03em; }
+    .pat-sub { font-size: 0.8rem; color: var(--grey); font-weight: 300; }
+
+    .pat-flow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; background: var(--black); border: 1px solid var(--border); padding: 1.2rem 2rem; }
+    .pf-step { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--light); }
+    .pf-arrow { color: var(--red); font-size: 1.1rem; }
+
+    /* TOOLS */
+    .tools-bg { background: var(--black); padding: 5rem 5vw; border-top: 1px solid var(--border); }
+    .tools-table-wrap { max-width: 900px; margin: 0 auto; border: 1px solid var(--border); overflow: hidden; }
+    .t-table { width: 100%; border-collapse: collapse; }
+    .t-table thead th { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey); padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); text-align: left; background: var(--dark2); }
+    .t-table tbody td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--light); background: var(--card); }
+    .t-table tbody tr:last-child td { border-bottom: none; }
+    .t-table tbody tr:hover td { background: #1e1e1e; }
+    .td-tool { color: var(--red) !important; font-weight: 700; }
+
+    /* GET STARTED */
+    .gs-bg { background: var(--dark); padding: 5rem 5vw; border-top: 3px solid var(--red); }
+    .gs-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5px; background: var(--border); margin: 2.5rem 0; }
+    @media(max-width:760px){ .gs-grid { grid-template-columns: 1fr; } }
+    .gs-card { background: var(--card); padding: 2rem; transition: background 0.2s; }
+    .gs-card:hover { background: #1e1e1e; }
+    .gs-n { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--red); opacity: 0.3; line-height: 1; margin-bottom: 0.4rem; }
+    .gs-title { font-weight: 700; color: var(--white); margin-bottom: 0.4rem; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .gs-desc { font-size: 0.85rem; color: var(--grey); font-weight: 300; line-height: 1.65; }
+
+    .gs-bottom { background: var(--red); padding: 2rem 2.5rem; text-align: center; }
+    .gs-bottom .headline { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.4rem, 3vw, 2.2rem); letter-spacing: 0.04em; line-height: 1.15; color: var(--white); }
+    .gs-bottom .sub { font-size: 0.88rem; font-weight: 300; letter-spacing: 0.04em; color: rgba(255,255,255,0.7); margin-top: 0.6rem; }
+    .gs-bottom a { color: white; font-weight: 700; text-decoration: underline; }
+
+    /* FOOTER */
+    footer { background: var(--black); border-top: 1px solid var(--border); padding: 2.5rem 5vw; }
+    .footer-inner { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--red); letter-spacing: 0.05em; }
+    .footer-sub { font-size: 0.75rem; color: var(--grey); letter-spacing: 0.04em; margin-top: 0.1rem; }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { font-size: 0.78rem; color: var(--grey); text-decoration: none; letter-spacing: 0.04em; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--red); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 998; background: var(--red); color: white; padding: 0.75rem 1.4rem; font-size: 0.84rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border-radius: 2px; transform: translateY(80px); opacity: 0; transition: transform 0.3s, opacity 0.3s; display: flex; align-items: center; gap: 0.5rem; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div id="spb"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">AI LEARNING LAB</a>
+    <div class="nav-links">
+      <a href="#workflows">Workflows</a>
+      <a href="#tools">Tools</a>
+      <a href="#start">Get Started</a>
+      <a href="https://www.linkedin.com/in/msathyaanand/" target="_blank" rel="noopener">Connect</a>
+      <a class="nav-sub-btn" href="https://sathyaanand.substack.com/" target="_blank" rel="noopener">Subscribe</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-scan"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> 6 Proven Workflows</div>
+    <h1>THE PROBLEM WITH<br>HOW MOST PEOPLE<br><span class="red">USE AI TO LEARN</span></h1>
+    <p class="hero-sub">Stop drowning in information. Start building real understanding. Six practical, tested workflows to transform how you learn with AI — by Sathyaanand.</p>
+    <div class="hero-actions">
+      <button class="btn-red" onclick="smoothTo('workflows')">▶ See The Workflows</button>
+      <button class="btn-outline" onclick="copyWorkflows()">⊞ Copy All Workflows</button>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- PULL QUOTE -->
+<div class="pull">
+  <p class="pull-text">"99% of people ask AI a question, get a quick answer, feel smart for a moment — and <span class="red">forget everything</span> the next day."</p>
+  <p class="pull-sub">That's not learning. That's just faster consumption.</p>
+</div>
+
+<!-- CONNECT STRIP -->
+<div class="connect-strip">
+  <div class="connect-inner">
+    <div class="connect-author">
+      <div class="author-av">S</div>
+      <div>
+        <div class="author-name">SATHYAANAND</div>
+        <div class="author-role">AI Learning Educator</div>
+      </div>
+    </div>
+    <div class="social-row">
+      <a class="s-btn" href="https://www.linkedin.com/in/msathyaanand/" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#0077B5"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        Connect with me
+      </a>
+      <a class="s-btn" href="https://topmate.io/sathyaanand/1352349" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f57c00" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Ask me anything
+      </a>
+      <a class="s-btn" href="https://sathyaanand.substack.com/" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#e91e63"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>
+        Newsletter
+      </a>
+      <a class="s-btn" href="https://chat.whatsapp.com/Bh2R3HSpMUE0C9YBgNkCBe?mode=ems_copy_t" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        Join Community
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO PILLARS -->
+<div style="padding: 4rem 5vw 0; background: var(--black);">
+  <div style="max-width:1300px;margin:0 auto;">
+    <div class="section-kicker">Real Learning Happens When You</div>
+  </div>
+</div>
+<div style="padding: 1.5rem 5vw 0; background: var(--black);">
+  <div class="intro-grid">
+    <div class="intro-item">
+      <div class="intro-num">01</div>
+      <div class="intro-title">Collect Right Inputs</div>
+      <div class="intro-desc">Curate the best sources. Don't drown in information. Quality over quantity, every time.</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-num">02</div>
+      <div class="intro-title">Force Thinking</div>
+      <div class="intro-desc">Engage actively. Don't passively consume. The brain retains what it has to work for.</div>
+    </div>
+    <div class="intro-item">
+      <div class="intro-num">03</div>
+      <div class="intro-title">Turn Into Action</div>
+      <div class="intro-desc">Transform raw information into usable, applicable knowledge you can use immediately.</div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKFLOWS -->
+<section id="workflows" class="wf-bg">
+  <div class="wf-inner">
+    <div class="section-kicker">Proven Systems</div>
+    <div class="section-title">SIX AI LEARNING<br>WORKFLOWS</div>
+    <p class="section-desc">Practical, tested systems to transform information into understanding — not just faster consumption.</p>
+
+    <!-- WF 1 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">01</div>
+        <div>
+          <div class="wf-title">FIND THE BEST SOURCES FAST</div>
+          <div class="wf-tags">
+            <span class="tag t-white">Perplexity</span>
+            <span class="tag t-grey">NotebookLM</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">The fastest way to get clarity on any new topic using curated research and structured learning. Stop googling blindly — use AI to surface only the best.</p>
+      <div class="step-2col">
+        <div class="step-box">
+          <div class="step-box-label">① Source Discovery</div>
+          <ul>
+            <li>Open Perplexity</li>
+            <li>Query: "Best advanced resources for [topic]"</li>
+            <li>Use "Links" tab to grab curated references</li>
+          </ul>
+        </div>
+        <div class="step-box">
+          <div class="step-box-label">② Structured Learning</div>
+          <ul>
+            <li>Drop 5–10 links into NotebookLM</li>
+            <li>Ask for beginner-to-advanced explanations</li>
+            <li>Create quizzes &amp; audio summaries</li>
+          </ul>
+        </div>
+      </div>
+      <div class="insight"><strong>Why it works:</strong> You're learning in your preferred format using only the best available resources — not random search results.</div>
+    </div>
+
+    <!-- WF 2 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">02</div>
+        <div>
+          <div class="wf-title">YOUTUBE → STRUCTURED MODULES</div>
+          <div class="wf-tags">
+            <span class="tag t-red">YouTube</span>
+            <span class="tag t-grey">NotebookLM</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">Transform hours of scattered video content into a single structured learning module. Turn passive watching into active knowledge.</p>
+      <table class="wf-table">
+        <thead><tr><th>Step</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="td-n">1</td><td>Search YouTube for your topic (e.g., "How transformers work")</td></tr>
+          <tr><td class="td-n">2</td><td>Pick 5–7 videos — prioritize high views &amp; clear explanations</td></tr>
+          <tr><td class="td-n">3</td><td>Copy links and add to NotebookLM as sources</td></tr>
+          <tr><td class="td-n">4</td><td>Ask NotebookLM to merge key ideas, simplify, and generate quizzes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- WF 3 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">03</div>
+        <div>
+          <div class="wf-title">DEEP RESEARCH + COMPRESSION</div>
+          <div class="wf-tags">
+            <span class="tag t-white">Perplexity</span>
+            <span class="tag t-white">ChatGPT</span>
+            <span class="tag t-grey">Gemini</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">Go beyond basics. Get research-level breakdowns then compress them into formats you can actually study. Use this when a topic really matters.</p>
+      <div class="prompt-blk">
+        <div class="lbl">Sample Prompt</div>
+        "Give me a deep, data-backed explanation of [topic]. Cover how it works, use cases, pros/cons, and future trends."
+      </div>
+      <div class="steps-list">
+        <div class="s-item">
+          <div class="s-bubble">1</div>
+          <div>
+            <div class="s-title">Run Deep Research</div>
+            <div class="s-desc">Use the prompt above in Perplexity, ChatGPT, or Gemini to get a comprehensive, sourced breakdown.</div>
+          </div>
+        </div>
+        <div class="s-item">
+          <div class="s-bubble">2</div>
+          <div>
+            <div class="s-title">Compress with NotebookLM</div>
+            <div class="s-desc">Turn the output into a beginner-to-advanced roadmap. Create analogies, simplify jargon, build a revision sheet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WF 4 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">04</div>
+        <div>
+          <div class="wf-title">GUIDED LEARNING / STUDY MODE</div>
+          <div class="wf-tags">
+            <span class="tag t-grey">Gemini</span>
+            <span class="tag t-white">ChatGPT</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">Learn like a student with a personal AI tutor that teaches in layers — not walls of text. Your on-demand professor, available 24/7.</p>
+      <div class="prompt-blk">
+        <div class="lbl">Master Prompt</div>
+        "I want to deeply learn [topic] from basics to advanced. Teach me step by step and test me along the way."
+      </div>
+      <div class="feat-grid">
+        <div class="feat-item"><span class="feat-dot"></span> Asks questions to gauge your current level</div>
+        <div class="feat-item"><span class="feat-dot"></span> Explains in small, digestible chunks</div>
+        <div class="feat-item"><span class="feat-dot"></span> Tests you before moving to the next topic</div>
+        <div class="feat-item"><span class="feat-dot"></span> Suggests next steps based on your progress</div>
+      </div>
+    </div>
+
+    <!-- WF 5 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">05</div>
+        <div>
+          <div class="wf-title">TURN EVERYTHING INTO VISUALS</div>
+          <div class="wf-tags">
+            <span class="tag t-white">ChatGPT</span>
+            <span class="tag t-grey">Gemini</span>
+            <span class="tag t-grey">NotebookLM</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">Plain text is easy to forget. Visuals stick. Transform your research into formats that lock in memory — permanently.</p>
+      <div class="vis-grid">
+        <div class="vis-card"><div class="vis-icon">📊</div><div class="vis-label">Infographics</div></div>
+        <div class="vis-card"><div class="vis-icon">🗺️</div><div class="vis-label">Concept Maps</div></div>
+        <div class="vis-card"><div class="vis-icon">🔀</div><div class="vis-label">Flow Diagrams</div></div>
+        <div class="vis-card"><div class="vis-icon">🧠</div><div class="vis-label">Mind Maps</div></div>
+      </div>
+      <div class="insight"><strong>Pro tip:</strong> Ask AI to "create a visual summary as ASCII art" then paste into Miro, Whimsical, or Excalidraw for a clean diagram.</div>
+    </div>
+
+    <!-- WF 6 -->
+    <div class="wf-card">
+      <div class="wf-row">
+        <div class="wf-num">06</div>
+        <div>
+          <div class="wf-title">FORCE RETRIEVAL — MAKE IT STICK</div>
+          <div class="wf-tags">
+            <span class="tag t-red">Active Recall</span>
+            <span class="tag t-red">Spaced Repetition</span>
+          </div>
+        </div>
+      </div>
+      <p class="wf-desc">The step most people skip — and exactly why they forget everything. Retrieval practice is the only thing that locks knowledge into long-term memory.</p>
+      <div class="recall-grid">
+        <div class="rc-item"><span class="rc-icon">❓</span> Generate quizzes from notes</div>
+        <div class="rc-item"><span class="rc-icon">🎙️</span> 1-min verbal explanation</div>
+        <div class="rc-item"><span class="rc-icon">✍️</span> Write summary in your words</div>
+        <div class="rc-item"><span class="rc-icon">🗂️</span> Generate flashcards (SRS)</div>
+        <div class="rc-item"><span class="rc-icon">📝</span> Practice tests &amp; mini-exams</div>
+        <div class="rc-item"><span class="rc-icon">🔒</span> Lock in long-term retention</div>
+      </div>
+      <div class="insight"><strong>The science:</strong> Active recall beats re-reading by 2–3× for long-term retention (Karpicke &amp; Roediger, 2008). This step is non-negotiable.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CORE PATTERN -->
+<section class="pattern-bg">
+  <div class="pattern-inner">
+    <div class="section-kicker">The Meta-Framework</div>
+    <div class="section-title">THE CORE PATTERN</div>
+    <p class="section-desc">Every workflow follows this same underlying structure. Master this, and you master how to use any AI for learning.</p>
+    <div class="pat-steps">
+      <div class="pat-row"><div class="pat-n">1</div><div><div class="pat-title">Collect the Best Inputs</div><div class="pat-sub">Don't drown in information — be ruthlessly selective about sources</div></div></div>
+      <div class="pat-row"><div class="pat-n">2</div><div><div class="pat-title">Organize in One Place</div><div class="pat-sub">Create a single source of truth for each learning topic</div></div></div>
+      <div class="pat-row"><div class="pat-n">3</div><div><div class="pat-title">Turn into Structured Formats</div><div class="pat-sub">Make it learnable — roadmaps, notes, summaries, outlines</div></div></div>
+      <div class="pat-row"><div class="pat-n">4</div><div><div class="pat-title">Understand in Your Format</div><div class="pat-sub">Match your learning style — visual, audio, written, interactive</div></div></div>
+      <div class="pat-row"><div class="pat-n">5</div><div><div class="pat-title">Interact with the Content</div><div class="pat-sub">Engage actively — debate, question, apply, challenge</div></div></div>
+      <div class="pat-row"><div class="pat-n">6</div><div><div class="pat-title">Force Your Brain to Recall</div><div class="pat-sub">Lock in retention — the step that makes learning actually stick</div></div></div>
+    </div>
+    <div class="pat-flow">
+      <span class="pf-step">Find Best Inputs</span>
+      <span class="pf-arrow">▸</span>
+      <span class="pf-step">Compress Them</span>
+      <span class="pf-arrow">▸</span>
+      <span class="pf-step">Learn Your Way</span>
+      <span class="pf-arrow">▸</span>
+      <span class="pf-step">See It Visually</span>
+      <span class="pf-arrow">▸</span>
+      <span class="pf-step">Test Yourself</span>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools" class="tools-bg">
+  <div class="sw">
+    <div class="section-kicker">Quick Reference</div>
+    <div class="section-title">TOOLS AT A GLANCE</div>
+    <div class="tools-table-wrap">
+      <table class="t-table">
+        <thead><tr><th>Tool</th><th>Primary Use in These Workflows</th></tr></thead>
+        <tbody>
+          <tr><td class="td-tool">Perplexity</td><td>Source discovery and curated, cited research</td></tr>
+          <tr><td class="td-tool">Google NotebookLM</td><td>Knowledge organization, audio summaries, quizzes, visual outputs</td></tr>
+          <tr><td class="td-tool">ChatGPT</td><td>Deep research, guided study mode, visual generation</td></tr>
+          <tr><td class="td-tool">Gemini</td><td>Guided learning, deep research, multimodal visual outputs</td></tr>
+          <tr><td class="td-tool">YouTube</td><td>Source material for video-based learning modules</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- GET STARTED -->
+<section id="start" class="gs-bg">
+  <div class="sw">
+    <div class="section-kicker">Your Move</div>
+    <div class="section-title">HOW TO GET STARTED</div>
+    <p class="section-desc">Don't try to use all six workflows at once. That's the fastest way to feel overwhelmed and quit everything.</p>
+    <div class="gs-grid">
+      <div class="gs-card">
+        <div class="gs-n">01</div>
+        <div class="gs-title">Pick One Workflow</div>
+        <div class="gs-desc">Start with whichever feels simplest. Workflow #4 (Guided Learning) is the best entry point for most people.</div>
+      </div>
+      <div class="gs-card">
+        <div class="gs-n">02</div>
+        <div class="gs-title">Use it for One Week</div>
+        <div class="gs-desc">Practice until it becomes automatic. One week of consistent use is enough to feel a real difference in how you retain information.</div>
+      </div>
+      <div class="gs-card">
+        <div class="gs-n">03</div>
+        <div class="gs-title">Add Another Layer</div>
+        <div class="gs-desc">Gradually stack workflows on top of each other. Build your personal AI learning system piece by piece over time.</div>
+      </div>
+    </div>
+    <div class="gs-bottom">
+      <p class="headline">WHEN YOU FOLLOW THIS CONSISTENTLY, AI STOPS BEING A TOOL FOR QUICK ANSWERS — AND BECOMES A SYSTEM FOR REAL LEARNING.</p>
+      <p class="sub">Questions? Book a 1-on-1 with Sathyaanand on <a href="https://topmate.io/sathyaanand/1352349" target="_blank" rel="noopener">Topmate →</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">AI LEARNING LAB</div>
+      <div class="footer-sub">Transform how you learn — by Sathyaanand</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/msathyaanand/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://topmate.io/sathyaanand/1352349" target="_blank" rel="noopener">Topmate</a>
+      <a href="https://sathyaanand.substack.com/" target="_blank" rel="noopener">Newsletter</a>
+      <a href="https://chat.whatsapp.com/Bh2R3HSpMUE0C9YBgNkCBe?mode=ems_copy_t" target="_blank" rel="noopener">Community</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">✓ <span id="tmsg">Copied!</span></div>
+
+<script>
+  window.addEventListener('scroll', () => {
+    document.getElementById('spb').style.width = (scrollY / (document.body.scrollHeight - innerHeight) * 100) + '%';
+    document.getElementById('navbar').classList.toggle('scrolled', scrollY > 50);
+  });
+
+  function smoothTo(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copyWorkflows() {
+    const t = `AI Learning Workflows by Sathyaanand
+LinkedIn: https://www.linkedin.com/in/msathyaanand/
+Ask anything: https://topmate.io/sathyaanand/1352349
+Newsletter: https://sathyaanand.substack.com/
+Community: https://chat.whatsapp.com/Bh2R3HSpMUE0C9YBgNkCBe
+
+01 Find Best Sources — Perplexity + NotebookLM
+02 YouTube to Modules — YouTube + NotebookLM
+03 Deep Research + Compression — Perplexity/ChatGPT/Gemini
+04 Guided Learning / Study Mode — Gemini/ChatGPT
+05 Turn Everything Into Visuals — ChatGPT/Gemini/NotebookLM
+06 Force Retrieval (Active Recall) — Quizzes, flashcards, verbal summaries`;
+    navigator.clipboard.writeText(t).then(() => showToast('All workflows copied!'));
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    document.getElementById('tmsg').textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.07 });
+
+  document.querySelectorAll('.wf-card').forEach((c, i) => {
+    c.style.transitionDelay = (i * 0.05) + 's';
+    obs.observe(c);
+  });
+</script>
+</body>
+</html>
